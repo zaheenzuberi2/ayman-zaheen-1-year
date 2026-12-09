@@ -337,7 +337,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   let mode='none',tracks=[],cur=0;
   const au=new Audio();au.preload='none';
   function ui(on){['#vinyl','#fab'].forEach(s=>$(s).classList.toggle('play',on));$('#pp').innerHTML=on?'&#10073;&#10073;':'&#9654;'}
-  function load(i,play){cur=(i+tracks.length)%tracks.length;au.src=tracks[cur].src;$('#npT').textContent=tracks[cur].title;$('#npA').textContent=tracks[cur].artist;$$('#tl2 li').forEach((li,k)=>li.classList.toggle('cur',k===cur));if(play)au.play().catch(()=>ui(false))}
+  function load(i,play){cur=(i+tracks.length)%tracks.length;au.src=tracks[cur].src;au.setAttribute('data-src',tracks[cur].src);$('#npT').textContent=tracks[cur].title;$('#npA').textContent=tracks[cur].artist;$$('#tl2 li').forEach((li,k)=>li.classList.toggle('cur',k===cur));if(play)au.play().catch(()=>ui(false))}
   au.addEventListener('play',()=>ui(true));au.addEventListener('pause',()=>ui(false));
   au.addEventListener('ended',()=>load(cur+1,true));
   au.addEventListener('timeupdate',()=>{$('#barI').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
@@ -347,24 +347,28 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   ['#pp','#vinyl','#fab'].forEach(s=>$(s).addEventListener('click',toggle));
   $('#spBtn').addEventListener('click',()=>{au.pause();$('#full').innerHTML='<iframe src="https://open.spotify.com/embed/playlist/6hVgVe7NdiIdesBRmHmTrk?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Our playlist"></iframe>'});
 
-  async function previews(){
-    const out=await Promise.all(songs.map(async s=>{
-      const [title,artist]=s.split(' — ');
-      try{
-        const d=await (await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=5&term='+encodeURIComponent(title+' '+artist))).json();
-        const w=artist.toLowerCase().split(/[ ,&]/).filter(x=>x.length>2);
-        const hit=d.results.find(x=>x.previewUrl&&w.some(k=>x.artistName.toLowerCase().includes(k)));
-        return hit?{title,artist,src:hit.previewUrl}:null;
-      }catch(e){return null}
-    }));
-    tracks=out.filter(Boolean);
-    if(!tracks.length)return;
-    mode='local';$('#local').classList.add('on');
+  function render(){
     $('#tl2').innerHTML=tracks.map((t,i)=>'<li data-i="'+i+'"><span>'+t.title+'</span><span>'+t.artist+'</span></li>').join('');
-    $('#tl2').addEventListener('click',e=>{const li=e.target.closest('li');if(li)load(+li.dataset.i,true)});
-    load(0,false);
+    const k=tracks.findIndex(t=>t.src===au.getAttribute('data-src'));if(k>=0)cur=k;
+    $$('#tl2 li').forEach((li,n)=>li.classList.toggle('cur',n===cur));
   }
-  previews();
+  function addTrack(t){
+    tracks.push(t);tracks.sort((a,b)=>a.o-b.o);
+    if(mode==='none'){mode='local';$('#local').classList.add('on');$('#tl2').addEventListener('click',e=>{const li=e.target.closest('li');if(li)load(+li.dataset.i,true)});render();load(0,false)}
+    else render();
+  }
+  function previews(){
+    songs.forEach((s,o)=>{
+      const [title,artist]=s.split(' — ');
+      const ac=new AbortController();const to=setTimeout(()=>ac.abort(),8000);
+      fetch('https://itunes.apple.com/search?media=music&entity=song&limit=5&term='+encodeURIComponent(title+' '+artist),{signal:ac.signal})
+        .then(r=>r.json()).then(d=>{
+          const w=artist.toLowerCase().split(/[ ,&]/).filter(x=>x.length>2);
+          const hit=d.results.find(x=>x.previewUrl&&w.some(k=>x.artistName.toLowerCase().includes(k)));
+          if(hit)addTrack({o,title,artist,src:hit.previewUrl});
+        }).catch(()=>{}).finally(()=>clearTimeout(to));
+    });
+  }  previews();
 
   /* envelope + invite */
   $('#env').addEventListener('click',()=>{
