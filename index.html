@@ -437,7 +437,12 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
   /* intro */
-  $('#start').addEventListener('click',()=>{$('#curtain').classList.add('gone');if(mode!=='none')toggle()});
+  $('#start').addEventListener('click',()=>{
+    $('#curtain').classList.add('gone');
+    wantPlay=true;
+    if(mode==='local'&&(tracks[0].o===0||fallback)){reqd=true;load(0,true)}
+    else{au.src=SIL;au.play().catch(()=>{});setTimeout(()=>{fallback=true;if(wantPlay&&!started&&!reqd&&tracks.length){reqd=true;load(0,true)}},2200)}
+  });
 
   /* reveal */
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -466,12 +471,12 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   const songs=["Tu Jaane Na — Atif Aslam","Pehli Dafa — Atif Aslam","I Know You — Faye Webster","Always — Daniel Caesar","Iris — The Goo Goo Dolls","Opera House — Cigarettes After Sex","Each Time You Fall in Love — Cigarettes After Sex","All I Need — Radiohead","Who Knows — Daniel Caesar","Touch — Cigarettes After Sex","Sajni — Arijit Singh","Kingston — Faye Webster","From The Start — Laufey","Valentine — Laufey","Sunsetz — Cigarettes After Sex"];
   const mqh=songs.map(s=>s+'<span>·</span>').join('');$('#mq').innerHTML=mqh+mqh;
 
-  let mode='none',tracks=[],cur=0;
-  const au=new Audio();au.preload='none';
+  let mode='none',tracks=[],cur=0,wantPlay=false,fallback=false,reqd=false;const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const au=new Audio();au.preload='auto';
   function ui(on){['#vinyl','#fab'].forEach(s=>$(s).classList.toggle('play',on));$('#pp').innerHTML=on?'&#10073;&#10073;':'&#9654;'}
   function load(i,play){cur=(i+tracks.length)%tracks.length;au.src=tracks[cur].src;au.setAttribute('data-src',tracks[cur].src);$('#npT').textContent=tracks[cur].title;$('#npA').textContent=tracks[cur].artist;$$('#tl2 li').forEach((li,k)=>li.classList.toggle('cur',k===cur));if(play)au.play().catch(()=>ui(false))}
-  let started=false;au.addEventListener('play',()=>{started=true;ui(true)});au.addEventListener('pause',()=>ui(false));
-  au.addEventListener('ended',()=>load(cur+1,true));
+  let started=false;au.addEventListener('play',()=>{if(au.src.indexOf('data:')===0)return;started=true;ui(true)});au.addEventListener('pause',()=>ui(false));
+  au.addEventListener('ended',()=>{if(au.src.indexOf('data:')===0||!tracks.length)return;load(cur+1,true)});
   au.addEventListener('timeupdate',()=>{$('#barI').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
   $('#bar').addEventListener('click',e=>{if(au.duration){const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration}});
   $('#prev').addEventListener('click',()=>load(cur-1,true));$('#next').addEventListener('click',()=>load(cur+1,true));
@@ -487,7 +492,8 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   function addTrack(t){
     tracks.push(t);tracks.sort((a,b)=>a.o-b.o);
     if(mode==='none'){mode='local';$('#local').classList.add('on');$('#tl2').addEventListener('click',e=>{const li=e.target.closest('li');if(li)load(+li.dataset.i,true)});render();load(0,false)}
-    else{render();if(!started&&au.paused)load(0,false)}
+    else{render();if(!started&&!reqd)load(0,false)}
+    if(wantPlay&&!started&&!reqd&&(t.o===0||fallback)){reqd=true;load(0,true)}
   }
   function previews(){
     songs.forEach((s,o)=>{
@@ -500,7 +506,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
           if(hit)addTrack({o,title,artist,src:hit.previewUrl});
         }).catch(()=>{}).finally(()=>clearTimeout(to));
     });
-  }  (window.requestIdleCallback||function(f){setTimeout(f,1500)})(previews,{timeout:3000});
+  }  previews();
   const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));
   $$('#film,.marquee').forEach(e=>vis.observe(e));
 
