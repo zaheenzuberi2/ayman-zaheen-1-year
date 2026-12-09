@@ -445,7 +445,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
 
   /* counter, from 8 Dec 2025 */
   const start=new Date(2025,11,8,0,0,0);
-  function set(y,d,h,m,s){$('#cY').textContent=y;$('#cD').textContent=d;$('#cH').textContent=h;$('#cM').textContent=m;$('#cS').textContent=s}
+  function set(y,d,h,m,s){$('#cY').textContent=y;$('#cD').textContent=d;$('#cH').textContent=h;$('#cM').textContent=m;$('#cS').textContent=s;$('#cY').nextSibling.textContent=y==1?'year':'years';$('#cD').nextSibling.textContent=d==1?'day':'days';$('#cH').nextSibling.textContent=h==1?'hour':'hours';$('#cM').nextSibling.textContent=m==1?'minute':'minutes';$('#cS').nextSibling.textContent=s==1?'second':'seconds'}
   function tick(){
     const now=new Date();
     if(now<start){const df=start-now;set(0,Math.floor(df/864e5),Math.floor(df%864e5/36e5),Math.floor(df%36e5/6e4),Math.floor(df%6e4/1e3));$('#cNote').textContent='counting down to our first anniversary…';return}
