@@ -305,7 +305,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
     <h2 class="title reveal">How it <em>happened</em></h2>
     <div class="tl">
       <div class="ev has reveal"><small>3 November 2025</small><h3>We finally met</h3><p>After countless hellos waved from far away in college, an MUN dinner put us in the same place. I offered you a ride to the marquee, and you sat with me.</p><span class="hl">no more waving from far</span><div class="nt" style="--r:3deg">ride number one. it has gone up a lot since.</div></div>
-      <div class="ev has reveal"><small>3 December 2025</small><h3>The first date</h3><p>Neither of us knew what we were walking into.</p><span class="hl">where it started to matter</span><div class="nt" style="--r:-3deg">nerves: high.<br>regrets: none.</div></div>
+      <div class="ev has reveal"><small>3 December 2025</small><h3>The first date</h3><p>Nervous me, calm you. Neither of us knew what we were walking into.</p><span class="hl">where it started to matter</span><div class="nt" style="--r:-3deg">nerves: high.<br>regrets: none.</div></div>
       <div class="ev has reveal"><small>8 December 2025</small><h3>I asked, you said yes</h3><p>The day I asked you out, and the day this whole year began.</p><span class="hl">day one</span><div class="nt" style="--r:2deg">she said yes. i am still not over it.</div></div>
       <div class="ev has reveal"><small>All year</small><h3>Passenger princess</h3><p>You beside me, music on, nowhere else to be. My favourite place in the world.</p><span class="hl">my favourite drive</span><figure class="ph" style="--r:-3deg"><img src="img/p08.jpg" alt="" loading="lazy" decoding="async"></figure></div>
       <div class="ev has reveal"><small>24 June 2026</small><h3>Your birthday</h3><p>Your day is 24 June. We celebrated on 1 July. Late, but I'd say it was worth the wait.</p><span class="hl">happy 18th, queen</span><a class="more" href="https://mzaheen3307-source.github.io/amy-birthday-/" target="_blank" rel="noopener">See the site I made for your birthday</a><div class="nt" style="--r:3deg">24 June, officially.<br>1 July, actually.</div></div>
@@ -463,14 +463,14 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 
   /* songs */
-  const songs=["I Know You — Faye Webster","Always — Daniel Caesar","Iris — The Goo Goo Dolls","Opera House — Cigarettes After Sex","Each Time You Fall in Love — Cigarettes After Sex","All I Need — Radiohead","Who Knows — Daniel Caesar","Touch — Cigarettes After Sex","Tu Jaane Na — Atif Aslam","Pehli Dafa — Atif Aslam","Sajni — Arijit Singh","Kingston — Faye Webster","From The Start — Laufey","Valentine — Laufey","Sunsetz — Cigarettes After Sex"];
+  const songs=["Tu Jaane Na — Atif Aslam","Pehli Dafa — Atif Aslam","I Know You — Faye Webster","Always — Daniel Caesar","Iris — The Goo Goo Dolls","Opera House — Cigarettes After Sex","Each Time You Fall in Love — Cigarettes After Sex","All I Need — Radiohead","Who Knows — Daniel Caesar","Touch — Cigarettes After Sex","Sajni — Arijit Singh","Kingston — Faye Webster","From The Start — Laufey","Valentine — Laufey","Sunsetz — Cigarettes After Sex"];
   const mqh=songs.map(s=>s+'<span>·</span>').join('');$('#mq').innerHTML=mqh+mqh;
 
   let mode='none',tracks=[],cur=0;
   const au=new Audio();au.preload='none';
   function ui(on){['#vinyl','#fab'].forEach(s=>$(s).classList.toggle('play',on));$('#pp').innerHTML=on?'&#10073;&#10073;':'&#9654;'}
   function load(i,play){cur=(i+tracks.length)%tracks.length;au.src=tracks[cur].src;au.setAttribute('data-src',tracks[cur].src);$('#npT').textContent=tracks[cur].title;$('#npA').textContent=tracks[cur].artist;$$('#tl2 li').forEach((li,k)=>li.classList.toggle('cur',k===cur));if(play)au.play().catch(()=>ui(false))}
-  au.addEventListener('play',()=>ui(true));au.addEventListener('pause',()=>ui(false));
+  let started=false;au.addEventListener('play',()=>{started=true;ui(true)});au.addEventListener('pause',()=>ui(false));
   au.addEventListener('ended',()=>load(cur+1,true));
   au.addEventListener('timeupdate',()=>{$('#barI').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%'});
   $('#bar').addEventListener('click',e=>{if(au.duration){const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration}});
@@ -487,7 +487,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   function addTrack(t){
     tracks.push(t);tracks.sort((a,b)=>a.o-b.o);
     if(mode==='none'){mode='local';$('#local').classList.add('on');$('#tl2').addEventListener('click',e=>{const li=e.target.closest('li');if(li)load(+li.dataset.i,true)});render();load(0,false)}
-    else render();
+    else{render();if(!started&&au.paused)load(0,false)}
   }
   function previews(){
     songs.forEach((s,o)=>{
