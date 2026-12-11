@@ -191,6 +191,7 @@ footer{text-align:center;padding:70px 20px 110px}
 footer h2{font:400 clamp(40px,11vw,84px)/1.03 var(--serif)}
 footer h2 em{font-style:italic;color:var(--rose)}
 footer p{margin-top:16px;color:var(--mute);font-size:13px;letter-spacing:.1em}
+footer .addendum{margin-top:34px;font-size:13px;font-style:italic;color:var(--mute);letter-spacing:.04em}
 footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-top:16px}
 
 #fab{position:fixed;right:14px;bottom:14px;z-index:80;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;background:repeating-radial-gradient(circle,#3a2630 0 2px,#4a3340 3px 4px);box-shadow:0 6px 18px rgba(120,70,90,.35),0 0 0 3px #fff;animation:spin 6s linear infinite;animation-play-state:paused}
@@ -263,7 +264,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
 
 <section class="pad">
   <div class="wrap">
-    <h2 class="title reveal">We've been <em>us</em> for</h2>
+    <h2 class="title reveal">We were <em>us</em> for</h2>
     <div class="counter reveal">
       <div class="cell"><b id="cY">0</b><span>year</span></div>
       <div class="cell"><b id="cD">0</b><span>days</span></div>
@@ -271,7 +272,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
       <div class="cell"><b id="cM">0</b><span>minutes</span></div>
       <div class="cell"><b id="cS">0</b><span>seconds</span></div>
     </div>
-    <p class="count-note reveal" id="cNote">and I'd do every one of them again.</p>
+    <p class="count-note reveal" id="cNote">counter stopped: 11 December 2026, 2:17 AM.</p>
   </div>
 </section>
 
@@ -427,6 +428,7 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   <h2>Happy one year,<br><em>my Amycalypse.</em></h2>
   <p>8 December 2025 &nbsp;·&nbsp; 8 December 2026</p>
   <div class="hand">to be continued…</div>
+  <p class="addendum">New addition: we broke up on 11 December 2026 at 2:17 AM.</p>
 </footer>
 
 <div id="lb"><img alt=""></div>
@@ -452,13 +454,13 @@ footer .hand{font-family:var(--script);font-size:38px;color:var(--rose);margin-t
   const start=new Date(2025,11,8,0,0,0);
   function set(y,d,h,m,s){$('#cY').textContent=y;$('#cD').textContent=d;$('#cH').textContent=h;$('#cM').textContent=m;$('#cS').textContent=s;$('#cY').nextSibling.textContent=y==1?'year':'years';$('#cD').nextSibling.textContent=d==1?'day':'days';$('#cH').nextSibling.textContent=h==1?'hour':'hours';$('#cM').nextSibling.textContent=m==1?'minute':'minutes';$('#cS').nextSibling.textContent=s==1?'second':'seconds'}
   function tick(){
-    const now=new Date();
+    const now=new Date(2026,11,11,2,17,0);
     if(now<start){const df=start-now;set(0,Math.floor(df/864e5),Math.floor(df%864e5/36e5),Math.floor(df%36e5/6e4),Math.floor(df%6e4/1e3));$('#cNote').textContent='counting down to our first anniversary…';return}
     let y=0,t=new Date(start);
     while(new Date(t.getFullYear()+1,t.getMonth(),t.getDate())<=now){t.setFullYear(t.getFullYear()+1);y++}
     const ms=now-t;set(y,Math.floor(ms/864e5),Math.floor(ms%864e5/36e5),Math.floor(ms%36e5/6e4),Math.floor(ms%6e4/1e3));
   }
-  tick();setInterval(tick,1000);
+  tick();
 
   /* photo marquee + lightbox */
   const lb=$('#lb');
